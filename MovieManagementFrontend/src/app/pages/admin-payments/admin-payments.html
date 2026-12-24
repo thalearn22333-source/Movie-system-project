@@ -1,0 +1,211 @@
+<div class="min-h-screen bg-gray-950 p-6 text-white md:p-10">
+  <div class="mx-auto max-w-7xl">
+    <header class="mb-8">
+      <nav class="mb-3 flex items-center gap-2 text-sm text-gray-500" aria-label="Breadcrumb">
+        <a routerLink="/admin-dashboard" class="hover:text-gray-300">Admin</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-gray-300">Payments</span>
+      </nav>
+
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-red-500">Payment Management</h1>
+          <p class="mt-2 text-gray-400">Manage and confirm customer payments.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <a
+            routerLink="/admin-dashboard"
+            class="rounded-lg border border-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-white"
+          >
+            Back to Dashboard
+          </a>
+          <a
+            routerLink="/"
+            class="rounded-lg border border-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-white"
+          >
+            Back to Home
+          </a>
+        </div>
+      </div>
+    </header>
+
+    @if (successMessage) {
+      <div class="mb-6 rounded-lg border border-green-600 bg-green-900/40 p-4 text-green-400">
+        {{ successMessage }}
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="mb-6 rounded-lg border border-red-600 bg-red-900/40 p-4 text-red-400">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <section class="rounded-xl border border-gray-800 bg-gray-900 p-6">
+      <h2 class="mb-6 text-xl font-bold">All Payments</h2>
+
+      @if (isLoading) {
+        <p class="text-gray-400">Loading payments...</p>
+      } @else if (payments.length === 0) {
+        <p class="text-gray-400">No payments found.</p>
+      } @else {
+        <div class="mb-5 grid gap-3 md:grid-cols-2">
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="resetPage()"
+            placeholder="Search payment, booking, customer, or method"
+            class="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm outline-none focus:border-red-500"
+          />
+          <select
+            [(ngModel)]="statusFilter"
+            (ngModelChange)="resetPage()"
+            class="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm outline-none focus:border-red-500"
+          >
+            <option value="">All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+            <option value="Failed">Failed</option>
+          </select>
+        </div>
+
+        @if (filteredPayments.length === 0) {
+          <p class="rounded-lg border border-gray-800 bg-gray-800 p-6 text-center text-gray-400">
+            No payments match your filters.
+          </p>
+        } @else {
+          <div class="overflow-x-auto rounded-lg border border-gray-800">
+            <table class="w-full min-w-[900px] text-left text-sm">
+              <thead class="bg-gray-800 text-xs uppercase text-gray-400">
+                <tr>
+                  <th class="px-4 py-3">Payment</th>
+                  <th class="px-4 py-3">Booking</th>
+                  <th class="px-4 py-3">Customer</th>
+                  <th class="px-4 py-3">Method</th>
+                  <th class="px-4 py-3">Amount</th>
+                  <th class="px-4 py-3">Payment Date</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800">
+                @for (payment of paginatedPayments; track payment.id) {
+                  <tr class="bg-gray-900 hover:bg-gray-800/70">
+                    <td class="px-4 py-3 font-semibold">#{{ payment.id }}</td>
+                    <td class="px-4 py-3 text-gray-300">#{{ payment.bookingId }}</td>
+                    <td class="px-4 py-3 text-gray-300">{{ payment.userName }}</td>
+                    <td class="px-4 py-3 text-gray-300">{{ payment.paymentMethod }}</td>
+                    <td class="px-4 py-3 font-semibold text-green-400">
+                      {{ payment.amount | currency: 'USD' }}
+                    </td>
+                    <td class="px-4 py-3 text-gray-300">
+                      {{
+                        payment.paymentDate
+                          ? (payment.paymentDate | date: 'medium')
+                          : 'Not paid yet'
+                      }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <span
+                        class="rounded-full px-2.5 py-1 text-xs font-semibold"
+                        [ngClass]="getStatusClass(payment.paymentStatus)"
+                      >
+                        {{ payment.paymentStatus }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      @if (payment.paymentStatus === 'Pending') {
+                        <button
+                          type="button"
+                          (click)="confirmPayment(payment.id)"
+                          class="rounded bg-green-600 px-3 py-1.5 text-xs font-semibold hover:bg-green-700"
+                        >
+                          Confirm
+                        </button>
+                      } @else {
+                        <span class="text-xs text-gray-600">—</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        @if (filteredPayments.length > pageSize) {
+          <div
+            class="mt-5 flex flex-col gap-3 border-t border-gray-800 pt-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p class="text-sm text-gray-400">
+              Showing {{ firstItemNumber }}–{{ lastItemNumber }} of
+              {{ filteredPayments.length }} payments
+            </p>
+            <nav
+              class="flex items-center justify-center gap-2"
+              aria-label="Payment list pagination"
+            >
+              <button
+                type="button"
+                (click)="goToPage(currentPage - 1)"
+                [disabled]="currentPage === 1"
+                class="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span class="min-w-24 text-center text-sm text-gray-400"
+                >Page {{ currentPage }} of {{ totalPages }}</span
+              >
+              <button
+                type="button"
+                (click)="goToPage(currentPage + 1)"
+                [disabled]="currentPage === totalPages"
+                class="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </nav>
+          </div>
+        }
+      }
+    </section>
+  </div>
+
+  @if (isConfirmDialogOpen) {
+    <div
+      class="fixed inset-0 z-40 bg-black/70"
+      (click)="closeConfirmDialog()"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-gray-700 bg-gray-900 p-6 shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-payment-title"
+    >
+      <h2 id="confirm-payment-title" class="text-xl font-bold">
+        Confirm Payment #{{ selectedPaymentId }}?
+      </h2>
+      <p class="mt-3 text-sm text-gray-400">This will mark the selected payment as paid.</p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="closeConfirmDialog()"
+          [disabled]="isConfirming"
+          class="rounded-lg bg-gray-700 px-4 py-2.5 text-sm font-semibold hover:bg-gray-600"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          (click)="confirmSelectedPayment()"
+          [disabled]="isConfirming"
+          class="rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold hover:bg-green-700 disabled:bg-gray-600"
+        >
+          {{ isConfirming ? 'Confirming...' : 'Confirm Payment' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

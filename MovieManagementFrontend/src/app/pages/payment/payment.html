@@ -1,0 +1,87 @@
+<div class="min-h-screen bg-gray-950 text-white flex items-center justify-center px-6 py-12">
+  <div class="w-full max-w-lg bg-gray-900 border border-gray-800 rounded-2xl p-8 shadow-xl">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold">Movie<span class="text-red-500">Zone</span></h1>
+
+      <h2 class="text-2xl font-bold mt-6">Payment</h2>
+
+      <p class="text-gray-400 mt-2">Complete your movie booking payment.</p>
+    </div>
+
+    <!-- Booking Information -->
+    <div class="bg-gray-800 rounded-xl p-5 mb-6">
+      <p class="text-gray-400 text-sm">Booking ID</p>
+
+      <p class="text-xl font-bold mt-1">#{{ bookingId }}</p>
+    </div>
+
+    <!-- Payment Method -->
+    <div class="mb-6">
+      <label class="block text-gray-300 mb-2"> Payment Method </label>
+
+      <select
+        [(ngModel)]="paymentMethod"
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+      >
+        <option value="Cash">Cash</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+      <div class="bg-red-500/10 border border-red-500 text-red-400 p-3 rounded-lg mb-5">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Success Message -->
+    @if (successMessage) {
+      <div class="mb-5 overflow-hidden rounded-xl border border-green-500/70 bg-green-950/30 p-5 text-center">
+        <div class="mx-auto h-32 w-32 relative">
+          <svg
+            class="payment-success-fallback absolute inset-0 m-auto h-20 w-20"
+            viewBox="0 0 80 80"
+            aria-hidden="true"
+          >
+            <circle cx="40" cy="40" r="36" fill="#16a34a" />
+            <path d="M22 41l12 12 24-26" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <canvas #successAnimation class="absolute inset-0 h-full w-full" aria-label="Payment success animation"></canvas>
+        </div>
+        <p class="mt-2 font-semibold text-green-400">{{ successMessage }}</p>
+        <p class="mt-1 text-xs text-gray-400">Redirecting to My Bookings shortly...</p>
+        <a
+          href="https://lottiefiles.com/shihab"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-2 inline-block text-[10px] text-gray-500 underline hover:text-gray-300"
+        >
+          Animation by Shihab on LottieFiles
+        </a>
+      </div>
+    }
+
+    <!-- Pay Button -->
+    <button
+      (click)="createPayment()"
+      [disabled]="isLoading || !bookingId"
+      class="w-full bg-red-600 hover:bg-red-700 disabled:bg-gray-600 text-white font-bold py-3 rounded-lg transition"
+    >
+      @if (isLoading) {
+        Processing...
+      } @else {
+        Create Payment
+      }
+    </button>
+
+    <!-- Back Button -->
+    <button
+      (click)="router.navigate(['/my-bookings'])"
+      class="w-full mt-3 bg-gray-800 hover:bg-gray-700 text-white py-3 rounded-lg transition"
+    >
+      Back to My Bookings
+    </button>
+  </div>
+</div>

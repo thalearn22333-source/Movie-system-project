@@ -1,0 +1,377 @@
+<div class="min-h-screen bg-[#111] text-white">
+  <nav class="sticky top-0 z-40 border-b border-gray-800 bg-gray-950/95 text-white backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
+      <a routerLink="/" class="text-2xl font-bold text-red-500">
+        Movie<span class="text-white">Zone</span>
+      </a>
+
+      <div class="hidden items-center gap-7 md:flex">
+        <a routerLink="/" class="nav-link text-sm hover:text-red-500">Home</a>
+        <a routerLink="/" fragment="movies" class="nav-link text-sm hover:text-red-500">Movies</a>
+        @if (!isLoggedIn || role === 'Customer') {
+          <a routerLink="/booking" class="nav-link nav-link-active text-sm text-red-500"
+            >Book Tickets</a
+          >
+        }
+        @if (isLoggedIn && role === 'Customer') {
+          <a routerLink="/my-bookings" class="nav-link text-sm hover:text-red-500">My Bookings</a>
+        }
+      </div>
+
+      @if (!isLoggedIn) {
+        <div class="hidden gap-3 md:flex">
+          <a
+            routerLink="/login"
+            class="rounded-lg border border-red-500 px-4 py-2 text-sm hover:bg-red-600"
+            >Login</a
+          >
+          <a routerLink="/register" class="rounded-lg bg-red-600 px-4 py-2 text-sm hover:bg-red-700"
+            >Register</a
+          >
+        </div>
+      } @else {
+        <div class="hidden items-center gap-3 md:flex">
+          <span class="text-sm text-gray-300"
+            >Hello, <span class="font-semibold text-red-500">{{ fullName }}</span></span
+          >
+          <a
+            routerLink="/profile"
+            class="rounded-lg border border-gray-600 px-3 py-2 text-sm hover:border-red-500"
+            >Profile</a
+          >
+          @if (role === 'Admin' || role === 'Staff') {
+            <a
+              routerLink="/admin-dashboard"
+              class="rounded-lg bg-red-600 px-3 py-2 text-sm hover:bg-red-700"
+            >
+              {{ role === 'Staff' ? 'Staff Workspace' : 'Admin' }}
+            </a>
+          }
+          <button
+            type="button"
+            (click)="logout()"
+            class="rounded-lg bg-gray-700 px-3 py-2 text-sm hover:bg-gray-600"
+          >
+            Logout
+          </button>
+        </div>
+      }
+
+      <button
+        type="button"
+        (click)="mobileMenuOpen = !mobileMenuOpen"
+        class="rounded-lg border border-gray-700 p-2 md:hidden"
+        [attr.aria-expanded]="mobileMenuOpen"
+        aria-label="Toggle navigation"
+      >
+        <span aria-hidden="true">☰</span>
+      </button>
+    </div>
+
+    @if (mobileMenuOpen) {
+      <div class="border-t border-gray-800 px-4 py-4 md:hidden">
+        <div class="flex flex-col gap-3">
+          <a routerLink="/" (click)="mobileMenuOpen = false">Home</a>
+          <a routerLink="/" fragment="movies" (click)="mobileMenuOpen = false">Movies</a>
+          @if (!isLoggedIn || role === 'Customer') {
+            <a routerLink="/booking" (click)="mobileMenuOpen = false" class="text-red-500"
+              >Book Tickets</a
+            >
+          }
+          @if (isLoggedIn && role === 'Customer') {
+            <a routerLink="/my-bookings" (click)="mobileMenuOpen = false">My Bookings</a>
+          }
+          @if (!isLoggedIn) {
+            <a routerLink="/login" class="rounded-lg border border-red-500 px-4 py-2 text-center"
+              >Login</a
+            >
+            <a routerLink="/register" class="rounded-lg bg-red-600 px-4 py-2 text-center"
+              >Register</a
+            >
+          } @else {
+            <a routerLink="/profile" class="rounded-lg border border-gray-700 px-4 py-2 text-center"
+              >Profile</a
+            >
+            @if (role === 'Admin' || role === 'Staff') {
+              <a routerLink="/admin-dashboard" class="rounded-lg bg-red-600 px-4 py-2 text-center"
+                >Workspace</a
+              >
+            }
+            <button type="button" (click)="logout()" class="rounded-lg bg-gray-700 px-4 py-2">
+              Logout
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </nav>
+
+  <main class="mx-auto max-w-6xl px-6 py-12">
+    <h1 class="mb-2 text-3xl font-bold">Book Your Movie</h1>
+
+    <p class="mb-8 text-gray-400">Choose your preferred movie showtime.</p>
+
+    <!-- Loading -->
+    @if (isLoading) {
+      <p class="text-center text-gray-400">Loading showtimes...</p>
+    }
+
+    <!-- Error -->
+    @if (errorMessage) {
+      <p class="text-red-500">
+        {{ errorMessage }}
+      </p>
+    }
+
+    @if (!isLoading && showtimes.length > 0) {
+      <div
+        class="mb-8 grid gap-3 rounded-xl border border-gray-800 bg-[#161616] p-4 md:grid-cols-3"
+      >
+        <label class="text-sm text-gray-400">
+          Movie
+          <select
+            [(ngModel)]="selectedMovieId"
+            class="mt-2 w-full rounded-lg border border-gray-700 bg-gray-800 p-3 text-white"
+          >
+            <option [ngValue]="undefined">All movies</option>
+            @for (movie of movies; track movie.id) {
+              <option [ngValue]="movie.id">{{ movie.title }}</option>
+            }
+          </select>
+        </label>
+        <label class="text-sm text-gray-400">
+          Cinema
+          <select
+            [(ngModel)]="selectedCinema"
+            class="mt-2 w-full rounded-lg border border-gray-700 bg-gray-800 p-3 text-white"
+          >
+            <option value="">All cinemas</option>
+            @for (cinema of cinemas; track cinema) {
+              <option [ngValue]="cinema">{{ cinema }}</option>
+            }
+          </select>
+        </label>
+        <label class="text-sm text-gray-400">
+          Date
+          <select
+            [(ngModel)]="selectedDate"
+            class="mt-2 w-full rounded-lg border border-gray-700 bg-gray-800 p-3 text-white"
+          >
+            <option value="">All dates</option>
+            @for (date of dates; track date) {
+              <option [ngValue]="date">{{ date | date: 'dd MMM yyyy' }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
+
+    <!-- Showtime Cards -->
+    @if (!isLoading && showtimes.length > 0 && filteredShowtimes.length === 0) {
+      <p class="rounded-xl border border-gray-800 bg-[#1c1c1c] p-8 text-center text-gray-400">
+        No showtimes match these filters.
+      </p>
+    } @else if (!isLoading && showtimes.length === 0) {
+      <p class="rounded-xl border border-gray-800 bg-[#1c1c1c] p-8 text-center text-gray-400">
+        No showtimes are currently available.
+      </p>
+    } @else {
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        @for (showtime of filteredShowtimes; track showtime.id) {
+          <div
+            class="rounded-xl border bg-[#1c1c1c] p-6 transition"
+            [class.border-red-500]="selectedShowtime?.id === showtime.id"
+            [class.bg-red-950/20]="selectedShowtime?.id === showtime.id"
+            [class.border-gray-700]="selectedShowtime?.id !== showtime.id"
+          >
+            <h2 class="mb-3 text-xl font-bold text-red-500">
+              {{ showtime.movieTitle }}
+            </h2>
+
+            <p class="mb-2 text-gray-300">Cinema: {{ showtime.cinemaName }}</p>
+
+            <p class="mb-2 text-gray-300">Room: {{ showtime.roomName }}</p>
+
+            <p class="mb-2 text-gray-300">Date: {{ showtime.startTime | date: 'dd MMM yyyy' }}</p>
+
+            <p class="mb-2 text-gray-300">
+              Time:
+              {{ showtime.startTime | date: 'shortTime' }}
+              -
+              {{ showtime.endTime | date: 'shortTime' }}
+            </p>
+
+            <p class="mb-5 font-bold text-white">Price: {{ showtime.price | currency: 'USD' }}</p>
+
+            <button
+              (click)="selectShowtime(showtime)"
+              class="w-full rounded-lg py-3 font-semibold transition"
+              [class.bg-red-600]="selectedShowtime?.id === showtime.id"
+              [class.hover:bg-red-700]="selectedShowtime?.id === showtime.id"
+              [class.bg-gray-700]="selectedShowtime?.id !== showtime.id"
+              [class.hover:bg-red-600]="selectedShowtime?.id !== showtime.id"
+            >
+              {{ selectedShowtime?.id === showtime.id ? 'Selected Showtime' : 'Select Showtime' }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+    <!-- Seat Selection -->
+    @if (selectedShowtime) {
+      <div class="mt-12 rounded-xl border border-gray-700 bg-[#1c1c1c] p-8">
+        <h2 class="mb-2 text-2xl font-bold">Select Your Seats</h2>
+
+        <p class="mb-8 text-gray-400">
+          {{ selectedShowtime.movieTitle }} · {{ selectedShowtime.cinemaName }} ·
+          {{ selectedShowtime.roomName }} ·
+          {{ selectedShowtime.startTime | date: 'dd MMM yyyy, shortTime' }}
+        </p>
+
+        <!-- Screen -->
+        <div
+          class="mx-auto mb-10 max-w-md rounded-t-full border-t-4 border-red-500 py-3 text-center text-gray-400"
+        >
+          SCREEN
+        </div>
+
+        <!-- Seats -->
+        @if (isLoadingSeats) {
+          <p class="text-center text-gray-400">Loading seats...</p>
+        } @else if (seatLoadError) {
+          <p class="text-center text-red-400">{{ seatLoadError }}</p>
+        } @else if (seats.length === 0) {
+          <p class="text-center text-gray-400">No seats are available for this room.</p>
+        } @else {
+          <div class="space-y-4">
+            @for (row of seatRows; track row.row) {
+              <div class="flex items-center gap-3">
+                <span class="w-5 text-sm font-semibold text-gray-500">{{ row.row }}</span>
+                <div class="flex flex-1 flex-wrap justify-center gap-2">
+                  @for (seat of row.seats; track seat.id) {
+                    <button
+                      type="button"
+                      (click)="toggleSeat(seat)"
+                      [disabled]="isSeatUnavailable(seat)"
+                      [class.bg-red-600]="selectedSeats.some((s) => s.id === seat.id)"
+                      [class.bg-gray-700]="
+                        !selectedSeats.some((s) => s.id === seat.id) && !isSeatUnavailable(seat)
+                      "
+                      [class.bg-gray-900]="isSeatUnavailable(seat)"
+                      [class.text-gray-600]="isSeatUnavailable(seat)"
+                      [class.border]="seat.seatType === 'VIP'"
+                      [class.border-yellow-500]="seat.seatType === 'VIP'"
+                      [class.cursor-not-allowed]="isSeatUnavailable(seat)"
+                      [title]="isSeatUnavailable(seat) ? 'Seat unavailable' : seat.seatType"
+                      class="h-11 w-12 rounded-lg text-sm font-semibold transition hover:bg-red-500 disabled:hover:bg-gray-900"
+                    >
+                      {{ seat.seatNumber }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="mt-6 flex justify-center gap-5 text-xs text-gray-400">
+            <span
+              ><span class="mr-1 inline-block h-3 w-3 rounded bg-gray-700"></span>Available</span
+            >
+            <span><span class="mr-1 inline-block h-3 w-3 rounded bg-red-600"></span>Selected</span>
+            <span
+              ><span class="mr-1 inline-block h-3 w-3 rounded bg-gray-900"></span>Unavailable</span
+            >
+            <span
+              ><span class="mr-1 inline-block h-3 w-3 rounded border border-yellow-500"></span
+              >VIP</span
+            >
+          </div>
+        }
+
+        <!-- Selected Seats -->
+        <div class="mt-8 border-t border-gray-700 pt-6">
+          <p class="text-gray-300">
+            Selected Seats:
+            {{ selectedSeats.length }}
+          </p>
+
+          <p class="mt-2 text-xl font-bold text-red-500">
+            Total:
+            {{ selectedSeats.length * selectedShowtime.price | currency: 'USD' }}
+          </p>
+          @if (bookingMessage) {
+            <p class="mt-4 text-center text-red-500">
+              {{ bookingMessage }}
+            </p>
+          }
+
+          <button
+            (click)="createBooking()"
+            [disabled]="isBooking || isLoadingSeats || selectedSeats.length === 0"
+            class="mt-6 w-full rounded-lg bg-red-600 py-3 font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ isBooking ? 'Processing...' : 'Review Booking' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (isReviewOpen && selectedShowtime) {
+      <div
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+        role="presentation"
+        (click)="isReviewOpen = false"
+      >
+        <div
+          class="w-full max-w-lg rounded-xl border border-gray-700 bg-[#1c1c1c] p-6 text-white"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Review booking"
+          (click)="$event.stopPropagation()"
+        >
+          <h2 class="mb-5 text-2xl font-bold">Review your booking</h2>
+          <dl class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4">
+              <dt class="text-gray-400">Movie</dt>
+              <dd>{{ selectedShowtime.movieTitle }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-gray-400">Cinema</dt>
+              <dd>{{ selectedShowtime.cinemaName }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-gray-400">Showtime</dt>
+              <dd>{{ selectedShowtime.startTime | date: 'dd MMM yyyy, shortTime' }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-gray-400">Seats</dt>
+              <dd>{{ selectedSeatNumbers }}</dd>
+            </div>
+            <div class="flex justify-between gap-4 border-t border-gray-700 pt-3">
+              <dt class="text-gray-400">Total</dt>
+              <dd class="text-xl font-bold text-red-500">
+                {{ selectedSeats.length * selectedShowtime.price | currency: 'USD' }}
+              </dd>
+            </div>
+          </dl>
+          <div class="mt-6 flex gap-3">
+            <button
+              type="button"
+              (click)="isReviewOpen = false"
+              class="flex-1 rounded-lg border border-gray-600 py-3"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              (click)="confirmBooking()"
+              [disabled]="isBooking"
+              class="flex-1 rounded-lg bg-red-600 py-3 font-bold disabled:opacity-50"
+            >
+              {{ isBooking ? 'Processing...' : 'Confirm & Book' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>

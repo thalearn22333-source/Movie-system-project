@@ -1,0 +1,337 @@
+<div class="min-h-screen bg-gray-950 p-6">
+  <header class="mb-8">
+    <nav class="mb-3 flex items-center gap-2 text-sm text-gray-500" aria-label="Breadcrumb">
+      <a routerLink="/admin-dashboard" class="hover:text-gray-300">Admin</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-gray-300">Reports</span>
+    </nav>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-red-500">Reports Management</h1>
+        <p class="mt-2 text-gray-400">View and analyze your movie system reports.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a
+          routerLink="/admin-dashboard"
+          class="rounded-lg border border-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-white"
+        >
+          Back to Dashboard
+        </a>
+        <a
+          routerLink="/"
+          class="rounded-lg border border-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-white"
+        >
+          Back to Home
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-semibold text-white mb-4">Filter Reports</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Year -->
+      <div>
+        <label class="block text-gray-400 mb-2">Year</label>
+
+        <select
+          [(ngModel)]="selectedYear"
+          class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-3"
+        >
+          <option [ngValue]="undefined">All Years</option>
+          <option [ngValue]="2025">2025</option>
+          <option [ngValue]="2026">2026</option>
+          <option [ngValue]="2027">2027</option>
+        </select>
+      </div>
+
+      <!-- Month -->
+      <div>
+        <label class="block text-gray-400 mb-2">Month</label>
+
+        <select
+          [(ngModel)]="selectedMonth"
+          class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-3"
+        >
+          <option [ngValue]="undefined">All Months</option>
+          <option [ngValue]="1">January</option>
+          <option [ngValue]="2">February</option>
+          <option [ngValue]="3">March</option>
+          <option [ngValue]="4">April</option>
+          <option [ngValue]="5">May</option>
+          <option [ngValue]="6">June</option>
+          <option [ngValue]="7">July</option>
+          <option [ngValue]="8">August</option>
+          <option [ngValue]="9">September</option>
+          <option [ngValue]="10">October</option>
+          <option [ngValue]="11">November</option>
+          <option [ngValue]="12">December</option>
+        </select>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex items-end gap-3">
+        <button
+          (click)="applyFilters()"
+          [disabled]="isLoading"
+          class="bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-5 py-2 rounded-lg transition"
+        >
+          {{ isLoading ? 'Loading...' : 'Apply Filters' }}
+        </button>
+
+        <button
+          (click)="resetFilters()"
+          [disabled]="isLoading"
+          class="bg-gray-700 hover:bg-gray-600 text-white px-5 py-3 rounded-lg"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+  @if (isLoading) {
+    <p class="mb-6 text-sm text-gray-400">Refreshing available reports...</p>
+  }
+
+  <!-- Error -->
+  @if (errorMessage) {
+    <div class="bg-red-900/30 border border-red-700 text-red-300 p-4 rounded-lg mb-6">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Revenue Report -->
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-5">Revenue Report</h2>
+
+    @if (revenueLoading) {
+      <div class="animate-pulse rounded-lg bg-gray-800 p-8 text-sm text-gray-500">
+        Loading revenue report...
+      </div>
+    } @else if (revenueError) {
+      <div class="rounded-lg border border-red-800 bg-red-950/30 p-4 text-sm text-red-300">
+        {{ revenueError }}
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-300">
+          <thead class="text-gray-400 border-b border-gray-700">
+            <tr>
+              <th class="p-3">Year</th>
+              <th class="p-3">Month</th>
+              <th class="p-3">Total Payments</th>
+              <th class="p-3">Total Revenue</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of revenueReports; track item.year + '-' + item.month) {
+              <tr class="border-b border-gray-800">
+                <td class="p-3">{{ item.year }}</td>
+                <td class="p-3">{{ item.month }}</td>
+                <td class="p-3">{{ item.totalPayments }}</td>
+                <td class="p-3 text-green-400 font-semibold">
+                  ${{ item.totalRevenue | number: '1.2-2' }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="p-4 text-center text-gray-500">No revenue data found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Booking Report -->
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-5">Booking Report</h2>
+
+    @if (bookingLoading) {
+      <div class="animate-pulse rounded-lg bg-gray-800 p-8 text-sm text-gray-500">
+        Loading booking report...
+      </div>
+    } @else if (bookingError) {
+      <div class="rounded-lg border border-red-800 bg-red-950/30 p-4 text-sm text-red-300">
+        {{ bookingError }}
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-300">
+          <thead class="text-gray-400 border-b border-gray-700">
+            <tr>
+              <th class="p-3">Booking ID</th>
+              <th class="p-3">Customer</th>
+              <th class="p-3">Movie</th>
+              <th class="p-3">Booking Date</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Amount</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of bookingReports; track item.bookingId) {
+              <tr class="border-b border-gray-800">
+                <td class="p-3">{{ item.bookingId }}</td>
+                <td class="p-3">{{ item.customerName }}</td>
+                <td class="p-3">{{ item.movieTitle }}</td>
+                <td class="p-3">{{ item.bookingDate | date: 'mediumDate' }}</td>
+                <td class="p-3">{{ item.status }}</td>
+                <td class="p-3">${{ item.totalAmount | number: '1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="p-4 text-center text-gray-500">No booking data found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Movie Popularity Report -->
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-5">Movie Popularity Report</h2>
+
+    @if (movieLoading) {
+      <div class="animate-pulse rounded-lg bg-gray-800 p-8 text-sm text-gray-500">
+        Loading movie report...
+      </div>
+    } @else if (movieError) {
+      <div class="rounded-lg border border-red-800 bg-red-950/30 p-4 text-sm text-red-300">
+        {{ movieError }}
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-300">
+          <thead class="text-gray-400 border-b border-gray-700">
+            <tr>
+              <th class="p-3">Movie ID</th>
+              <th class="p-3">Movie Title</th>
+              <th class="p-3">Booking Count</th>
+              <th class="p-3">Total Revenue</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of movieReports; track item.movieId) {
+              <tr class="border-b border-gray-800">
+                <td class="p-3">{{ item.movieId }}</td>
+                <td class="p-3">{{ item.movieTitle }}</td>
+                <td class="p-3">{{ item.bookingCount }}</td>
+                <td class="p-3 text-green-400">${{ item.totalRevenue | number: '1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="p-4 text-center text-gray-500">No movie data found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Payment Report -->
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-5">Payment Report</h2>
+
+    @if (paymentLoading) {
+      <div class="animate-pulse rounded-lg bg-gray-800 p-8 text-sm text-gray-500">
+        Loading payment report...
+      </div>
+    } @else if (paymentError) {
+      <div class="rounded-lg border border-red-800 bg-red-950/30 p-4 text-sm text-red-300">
+        {{ paymentError }}
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-300">
+          <thead class="text-gray-400 border-b border-gray-700">
+            <tr>
+              <th class="p-3">Payment ID</th>
+              <th class="p-3">Customer</th>
+              <th class="p-3">Movie</th>
+              <th class="p-3">Method</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Amount</th>
+              <th class="p-3">Payment Date</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of paymentReports; track item.paymentId) {
+              <tr class="border-b border-gray-800">
+                <td class="p-3">{{ item.paymentId }}</td>
+                <td class="p-3">{{ item.customerName }}</td>
+                <td class="p-3">{{ item.movieTitle }}</td>
+                <td class="p-3">{{ item.paymentMethod }}</td>
+                <td class="p-3">{{ item.paymentStatus }}</td>
+                <td class="p-3">${{ item.amount | number: '1.2-2' }}</td>
+                <td class="p-3">{{ item.paymentDate | date: 'medium' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="p-4 text-center text-gray-500">No payment data found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Customer Report -->
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-5">Customer Report</h2>
+
+    @if (customerLoading) {
+      <div class="animate-pulse rounded-lg bg-gray-800 p-8 text-sm text-gray-500">
+        Loading customer report...
+      </div>
+    } @else if (customerError) {
+      <div class="rounded-lg border border-red-800 bg-red-950/30 p-4 text-sm text-red-300">
+        {{ customerError }}
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-300">
+          <thead class="text-gray-400 border-b border-gray-700">
+            <tr>
+              <th class="p-3">Customer ID</th>
+              <th class="p-3">Customer Name</th>
+              <th class="p-3">Email</th>
+              <th class="p-3">Total Bookings</th>
+              <th class="p-3">Confirmed</th>
+              <th class="p-3">Cancelled</th>
+              <th class="p-3">Total Spent</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of customerReports; track item.customerId) {
+              <tr class="border-b border-gray-800">
+                <td class="p-3">{{ item.customerId }}</td>
+                <td class="p-3">{{ item.customerName }}</td>
+                <td class="p-3">{{ item.email }}</td>
+                <td class="p-3">{{ item.totalBookings }}</td>
+                <td class="p-3 text-green-400">{{ item.confirmedBookings }}</td>
+                <td class="p-3 text-red-400">{{ item.cancelledBookings }}</td>
+                <td class="p-3 text-green-400">${{ item.totalSpent | number: '1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="p-4 text-center text-gray-500">No customer data found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

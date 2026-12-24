@@ -1,0 +1,172 @@
+<div class="min-h-screen bg-gray-950 text-white">
+  <header class="border-b border-gray-800 bg-gray-900 px-4 py-6 md:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold">My <span class="text-red-500">Bookings</span></h1>
+        <p class="mt-2 text-gray-400">View and manage your cinema bookings.</p>
+      </div>
+      <nav class="flex flex-wrap gap-2" aria-label="Customer navigation">
+        <a
+          routerLink="/"
+          class="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:border-gray-500 hover:bg-gray-800"
+        >
+          Home
+        </a>
+        <a
+          href="/#movies"
+          class="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:border-gray-500 hover:bg-gray-800"
+        >
+          Movies
+        </a>
+        <a
+          routerLink="/booking"
+          class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold hover:bg-red-700"
+        >
+          Book Tickets
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="mx-auto max-w-7xl px-4 py-10 md:px-8">
+    @if (successMessage) {
+      <div class="mb-6 rounded-lg border border-green-600 bg-green-900/40 p-4 text-green-400">
+        {{ successMessage }}
+      </div>
+    }
+
+    @if (isLoading) {
+      <div class="grid gap-5 md:grid-cols-2">
+        @for (_ of [1, 2]; track $index) {
+          <div class="animate-pulse rounded-xl border border-gray-800 bg-gray-900 p-6">
+            <div class="h-6 w-2/3 rounded bg-gray-800"></div>
+            <div class="mt-5 h-24 rounded bg-gray-800"></div>
+          </div>
+        }
+      </div>
+    } @else if (errorMessage) {
+      <div class="rounded-xl border border-red-700 bg-red-950/30 p-8 text-center">
+        <p class="text-red-400">{{ errorMessage }}</p>
+        <button
+          type="button"
+          (click)="loadBookings()"
+          class="mt-4 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold hover:bg-red-700"
+        >
+          Try Again
+        </button>
+      </div>
+    } @else if (bookings.length > 0) {
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        @for (booking of bookings; track booking.id) {
+          <article class="rounded-xl border border-gray-800 bg-gray-900 p-6">
+            <div class="mb-5 flex items-start justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-bold">{{ booking.movieTitle }}</h2>
+                <p class="mt-1 text-sm text-gray-400">Booking #{{ booking.id }}</p>
+              </div>
+              <span
+                [ngClass]="getStatusClass(booking.status)"
+                class="shrink-0 rounded-full px-3 py-1 text-sm font-semibold"
+              >
+                {{ booking.status }}
+              </span>
+            </div>
+
+            <dl class="space-y-3 text-sm">
+              <div class="flex justify-between gap-4">
+                <dt class="text-gray-400">Cinema</dt>
+                <dd class="text-right">{{ booking.cinemaName }}</dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-gray-400">Room</dt>
+                <dd class="text-right">{{ booking.roomName }}</dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-gray-400">Booking Date</dt>
+                <dd class="text-right">{{ booking.bookingDate | date: 'medium' }}</dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-gray-400">Seats ({{ booking.seatIds.length }})</dt>
+                <dd class="text-right font-semibold">{{ getSeatNumbers(booking.seatIds) }}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 flex items-center justify-between border-t border-gray-700 pt-5">
+              <span class="text-gray-400">Total Price</span>
+              <span class="text-xl font-bold text-red-500">{{
+                booking.totalPrice | currency: 'USD'
+              }}</span>
+            </div>
+
+            @if (booking.status === 'Pending') {
+              <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <a
+                  [routerLink]="['/payment']"
+                  [queryParams]="{ bookingId: booking.id }"
+                  class="rounded-lg bg-green-600 py-2.5 text-center text-sm font-semibold hover:bg-green-700"
+                >
+                  Create Payment
+                </a>
+                <button
+                  type="button"
+                  (click)="cancelBooking(booking.id)"
+                  class="rounded-lg border border-red-700/70 py-2.5 text-sm font-semibold text-red-400 hover:bg-red-950"
+                >
+                  Cancel Booking
+                </button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="rounded-xl border border-gray-800 bg-gray-900 py-16 text-center">
+        <h2 class="mb-3 text-2xl font-bold">No Bookings Yet</h2>
+        <p class="text-gray-400">You haven't booked any movies yet.</p>
+        <a
+          routerLink="/booking"
+          class="mt-5 inline-block rounded-lg bg-red-600 px-5 py-2.5 font-semibold hover:bg-red-700"
+        >
+          Browse Showtimes
+        </a>
+      </div>
+    }
+  </section>
+
+  @if (isCancelDialogOpen) {
+    <div
+      class="fixed inset-0 z-40 bg-black/70"
+      (click)="closeCancelDialog()"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-gray-700 bg-gray-900 p-6 shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cancel-title"
+    >
+      <h2 id="cancel-title" class="text-xl font-bold">Cancel Booking #{{ selectedBookingId }}?</h2>
+      <p class="mt-3 text-sm text-gray-400">
+        This booking will be cancelled and may release its selected seats.
+      </p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="closeCancelDialog()"
+          [disabled]="isCancelling"
+          class="rounded-lg bg-gray-700 px-4 py-2.5 text-sm font-semibold hover:bg-gray-600"
+        >
+          Keep Booking
+        </button>
+        <button
+          type="button"
+          (click)="confirmCancelBooking()"
+          [disabled]="isCancelling"
+          class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold hover:bg-red-700 disabled:bg-gray-600"
+        >
+          {{ isCancelling ? 'Cancelling...' : 'Cancel Booking' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

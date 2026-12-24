@@ -1,0 +1,96 @@
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -0.35rem;
+  left: 0;
+  height: 2px;
+  background: #ef4444;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 180ms ease;
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.hero-enter {
+  animation: hero-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.movie-card {
+  transform: translateY(0);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.movie-card:hover,
+.movie-card:focus-within {
+  transform: translateY(-8px);
+  border-color: rgba(239, 68, 68, 0.65);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+}
+
+.movie-card img {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.movie-card:hover img {
+  transform: scale(1.035);
+}
+
+.reveal-up {
+  animation: reveal-up 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-delay-1 {
+  animation-delay: 80ms;
+}
+
+.reveal-delay-2 {
+  animation-delay: 160ms;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter,
+  .reveal-up {
+    animation: none;
+  }
+
+  .movie-card,
+  .movie-card img,
+  .nav-link::after {
+    transition: none;
+  }
+}

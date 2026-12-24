@@ -1,0 +1,461 @@
+<!-- Navbar -->
+
+<nav class="sticky top-0 z-40 border-b border-gray-800 bg-gray-950/95 text-white backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
+    <a href="/" (click)="goHome($event)" class="text-2xl font-bold text-red-500">
+      Movie<span class="text-white">Zone</span>
+    </a>
+
+    <div class="hidden items-center gap-7 md:flex">
+      <a href="/" (click)="goHome($event)" class="nav-link text-sm hover:text-red-500">Home</a>
+      <a href="#movies" (click)="scrollToMovies($event)" class="nav-link text-sm hover:text-red-500">Movies</a>
+      @if (!isLoggedIn || role === 'Customer') {
+        <a routerLink="/booking" class="nav-link text-sm hover:text-red-500">Book Tickets</a>
+      }
+      @if (isLoggedIn) {
+        @if (role === 'Customer') {
+          <a routerLink="/my-bookings" class="text-sm hover:text-red-500">My Bookings</a>
+        }
+      }
+    </div>
+
+    @if (!isLoggedIn) {
+      <div class="hidden gap-3 md:flex">
+        <a
+          routerLink="/login"
+          class="rounded-lg border border-red-500 px-4 py-2 text-sm hover:bg-red-600"
+        >
+          Login
+        </a>
+        <a routerLink="/register" class="rounded-lg bg-red-600 px-4 py-2 text-sm hover:bg-red-700">
+          Register
+        </a>
+      </div>
+    } @else {
+      <div class="hidden items-center gap-3 md:flex">
+        <span class="text-sm text-gray-300">
+          Hello, <span class="font-semibold text-red-500">{{ fullName }}</span>
+        </span>
+        <a
+          routerLink="/profile"
+          class="rounded-lg border border-gray-600 px-3 py-2 text-sm hover:border-red-500"
+        >
+          Profile
+        </a>
+        @if (role === 'Admin' || role === 'Staff') {
+          <a
+            routerLink="/admin-dashboard"
+            class="rounded-lg bg-red-600 px-3 py-2 text-sm hover:bg-red-700"
+          >
+            {{ role === 'Staff' ? 'Staff Workspace' : 'Admin' }}
+          </a>
+        }
+        <button
+          type="button"
+          (click)="logout()"
+          class="rounded-lg bg-gray-700 px-3 py-2 text-sm hover:bg-gray-600"
+        >
+          Logout
+        </button>
+      </div>
+    }
+
+    <button
+      type="button"
+      (click)="mobileMenuOpen = !mobileMenuOpen"
+      class="rounded-lg border border-gray-700 p-2 md:hidden"
+      [attr.aria-expanded]="mobileMenuOpen"
+      aria-label="Toggle navigation"
+    >
+      <span aria-hidden="true">☰</span>
+    </button>
+  </div>
+
+  @if (mobileMenuOpen) {
+    <div class="border-t border-gray-800 px-4 py-4 md:hidden">
+      <div class="flex flex-col gap-3">
+        <a href="/" (click)="goHome($event); mobileMenuOpen = false" class="hover:text-red-500">Home</a>
+        <a href="#movies" (click)="scrollToMovies($event); mobileMenuOpen = false" class="hover:text-red-500">Movies</a>
+        @if (!isLoggedIn || role === 'Customer') {
+          <a routerLink="/booking" (click)="mobileMenuOpen = false" class="hover:text-red-500"
+            >Book Tickets</a
+          >
+        }
+        @if (isLoggedIn && role === 'Customer') {
+          <a routerLink="/my-bookings" (click)="mobileMenuOpen = false" class="hover:text-red-500"
+            >My Bookings</a
+          >
+        }
+        @if (!isLoggedIn) {
+          <a routerLink="/login" class="rounded-lg border border-red-500 px-4 py-2 text-center"
+            >Login</a
+          >
+          <a routerLink="/register" class="rounded-lg bg-red-600 px-4 py-2 text-center">Register</a>
+        } @else {
+          <a routerLink="/profile" class="rounded-lg border border-gray-700 px-4 py-2 text-center"
+            >Profile</a
+          >
+          @if (role === 'Admin' || role === 'Staff') {
+            <a routerLink="/admin-dashboard" class="rounded-lg bg-red-600 px-4 py-2 text-center">{{
+              role === 'Staff' ? 'Staff Workspace' : 'Admin Dashboard'
+            }}</a>
+          }
+          <button type="button" (click)="logout()" class="rounded-lg bg-gray-700 px-4 py-2">
+            Logout
+          </button>
+        }
+      </div>
+    </div>
+  }
+</nav>
+
+<!-- Hero Section -->
+@if (activeSlide; as slide) {
+  <section
+    class="relative isolate overflow-hidden bg-gray-950 text-white outline-none"
+    tabindex="0"
+    (mouseenter)="pauseSlideshow()"
+    (mouseleave)="resumeSlideshow()"
+    (focusin)="pauseSlideshow()"
+    (focusout)="resumeSlideshow()"
+    (keydown)="onHeroKeydown($event)"
+    (pointerdown)="onHeroPointerDown($event)"
+    (pointerup)="onHeroPointerUp($event)"
+  >
+    <img
+      [src]="slide.poster"
+      [alt]="slide.title"
+      class="absolute inset-0 -z-20 h-full w-full object-cover opacity-25"
+    />
+    <div
+      class="absolute inset-0 -z-10 bg-gradient-to-r from-gray-950 via-gray-950/90 to-gray-950/30"
+    ></div>
+    <div class="mx-auto flex min-h-[520px] max-w-7xl items-center px-4 py-16 md:px-8">
+      <div class="hero-enter max-w-2xl">
+        <p class="mb-4 font-semibold text-red-500">NOW FEATURED</p>
+        <h1 class="mb-4 text-4xl font-bold md:text-6xl">{{ slide.title }}</h1>
+        <p class="mb-5 flex flex-wrap gap-4 text-sm text-gray-300">
+          <span class="text-yellow-400">★ {{ slide.rating }}/10</span>
+          <span>{{ slide.duration }} minutes</span>
+          @if (slide.categoryName) {
+            <span>{{ slide.categoryName }}</span>
+          }
+        </p>
+        <p class="mb-8 line-clamp-3 max-w-xl text-gray-300">
+          {{ slide.description || 'Discover this featured movie at MovieZone.' }}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <button
+            type="button"
+            (click)="viewDetails(slide.id)"
+            class="rounded-lg bg-red-600 px-6 py-3 font-semibold hover:bg-red-700"
+          >
+            View Details
+          </button>
+          @if (!isLoggedIn || role === 'Customer') {
+            <a
+              [routerLink]="['/booking']"
+              [queryParams]="{ movieId: slide.id }"
+              class="rounded-lg border border-gray-400 px-6 py-3 font-semibold hover:border-red-500 hover:text-red-400"
+            >
+              Book Tickets
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      (click)="previousSlide()"
+      class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-gray-600 bg-gray-950/70 px-3 py-2 text-xl hover:bg-gray-800"
+      aria-label="Previous featured movie"
+    >
+      ‹
+    </button>
+    <button
+      type="button"
+      (click)="nextSlide()"
+      class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-gray-600 bg-gray-950/70 px-3 py-2 text-xl hover:bg-gray-800"
+      aria-label="Next featured movie"
+    >
+      ›
+    </button>
+
+    @if (heroSlides.length > 1) {
+      <div class="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2">
+        <button
+          type="button"
+          (click)="toggleSlideshow()"
+          class="mr-1 rounded-full border border-gray-600 bg-gray-950/70 px-2 py-1 text-xs text-white hover:border-red-500"
+          [attr.aria-label]="manualPaused ? 'Play featured slideshow' : 'Pause featured slideshow'"
+        >
+          {{ manualPaused ? '▶' : 'Ⅱ' }}
+        </button>
+        @for (heroMovie of heroSlides; track heroMovie.id; let i = $index) {
+          <button
+            type="button"
+            (click)="goToSlide(i)"
+            class="h-2 rounded-full transition-all"
+            [class.w-6]="currentSlide === i"
+            [class.bg-red-500]="currentSlide === i"
+            [class.w-2]="currentSlide !== i"
+            [class.bg-gray-500]="currentSlide !== i"
+            [attr.aria-label]="'Show ' + heroMovie.title"
+          ></button>
+        }
+      </div>
+    }
+  </section>
+} @else {
+  <section class="bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 text-white">
+    <div class="mx-auto max-w-7xl px-4 py-20 md:px-8 md:py-24">
+      <p class="mb-4 font-semibold text-red-500">WELCOME TO MOVIEZONE</p>
+      <h1 class="mb-6 max-w-3xl text-4xl font-bold md:text-6xl">
+        Experience Movies <br />
+        Like Never Before
+      </h1>
+      <p class="mb-8 max-w-xl text-gray-400">
+        Discover your favorite movies, explore showtimes, and book your cinema tickets easily.
+      </p>
+      <button
+        type="button"
+        (click)="exploreMovies()"
+        class="rounded-lg bg-red-600 px-6 py-3 font-semibold hover:bg-red-700"
+      >
+        Explore Movies
+      </button>
+    </div>
+  </section>
+}
+
+<!-- Movies Section -->
+<section id="movies" class="bg-gray-950 text-white py-16">
+  <div class="mx-auto max-w-7xl px-4 md:px-8">
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="mb-2 text-sm font-semibold text-red-500">DISCOVER</p>
+        <h2 class="text-3xl font-bold">Movies</h2>
+      </div>
+      @if (searchTerm || categoryFilter || ratingFilter) {
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="text-sm font-semibold text-gray-400 hover:text-white"
+        >
+          Clear filters
+        </button>
+      }
+    </div>
+
+    <div class="mb-10 grid gap-3 rounded-xl border border-gray-800 bg-gray-900 p-4 md:grid-cols-3">
+      <input
+        type="search"
+        [(ngModel)]="searchTerm"
+        placeholder="Search movies or categories"
+        class="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm outline-none focus:border-red-500"
+      />
+      <select
+        [(ngModel)]="categoryFilter"
+        class="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm outline-none focus:border-red-500"
+      >
+        <option value="">All categories</option>
+        @for (category of categories; track category) {
+          <option [value]="category">{{ category }}</option>
+        }
+      </select>
+      <select
+        [(ngModel)]="ratingFilter"
+        class="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm outline-none focus:border-red-500"
+      >
+        <option value="">All ratings</option>
+        <option value="7">7+ rating</option>
+        <option value="8">8+ rating</option>
+        <option value="9">9+ rating</option>
+      </select>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        @for (_ of [1, 2, 3, 4]; track $index) {
+          <div class="overflow-hidden rounded-xl bg-gray-900">
+            <div class="h-72 animate-pulse bg-gray-800"></div>
+            <div class="space-y-3 p-5">
+              <div class="h-5 animate-pulse rounded bg-gray-800"></div>
+              <div class="h-4 w-2/3 animate-pulse rounded bg-gray-800"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Error -->
+    @if (errorMessage) {
+      <p class="text-red-500">{{ errorMessage }}</p>
+    }
+
+    @if (!isLoading && featuredMovies.length > 0) {
+      <h3 class="reveal-up mb-5 text-xl font-bold">Featured Movies</h3>
+      <div class="mb-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        @for (movie of featuredMovies; track movie.id; let i = $index) {
+          <div
+            class="movie-card overflow-hidden rounded-xl border border-transparent bg-gray-900"
+            data-aos="fade-up"
+            data-aos-duration="650"
+            [attr.data-aos-delay]="i * 90"
+          >
+            <!-- Poster -->
+            @if (movie.poster && !failedPosterIds.has(movie.id)) {
+              <img
+                [src]="movie.poster"
+                [alt]="movie.title"
+                (error)="markPosterFailed(movie.id)"
+                class="h-72 w-full bg-gray-800 object-contain"
+              />
+            } @else {
+              <div class="h-72 bg-gray-800 flex items-center justify-center">
+                <span class="text-gray-500">No Poster Available</span>
+              </div>
+            }
+
+            <!-- Movie Information -->
+            <div class="p-5">
+              <h3 class="text-xl font-bold mb-2">
+                {{ movie.title }}
+              </h3>
+
+              <p class="text-gray-400 text-sm mb-2">Duration: {{ movie.duration }} minutes</p>
+              @if (movie.categoryName) {
+                <p class="mb-2 text-sm text-gray-500">{{ movie.categoryName }}</p>
+              }
+
+              <p class="text-yellow-400 text-sm mb-4">⭐ {{ movie.rating }}/10</p>
+
+              <button
+                (click)="viewDetails(movie.id)"
+                class="w-full bg-red-600 py-2 rounded-lg hover:bg-red-700"
+              >
+                View Details
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (browseMovies.length > 0) {
+        <h3 class="reveal-up reveal-delay-1 mb-5 text-xl font-bold">Browse All Movies</h3>
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          @for (movie of browseMovies; track movie.id; let i = $index) {
+            <div
+              class="movie-card overflow-hidden rounded-xl border border-transparent bg-gray-900"
+              data-aos="fade-up"
+              data-aos-duration="650"
+              [attr.data-aos-delay]="i * 90"
+            >
+              @if (movie.poster && !failedPosterIds.has(movie.id)) {
+                <img
+                  [src]="movie.poster"
+                  [alt]="movie.title"
+                  (error)="markPosterFailed(movie.id)"
+                  class="h-72 w-full bg-gray-800 object-contain"
+                />
+              } @else {
+                <div class="flex h-72 items-center justify-center bg-gray-800">
+                  <span class="text-gray-500">No Poster Available</span>
+                </div>
+              }
+              <div class="p-5">
+                <h3 class="mb-2 text-xl font-bold">{{ movie.title }}</h3>
+                @if (movie.categoryName) {
+                  <p class="mb-2 text-sm text-gray-500">{{ movie.categoryName }}</p>
+                }
+                <p class="mb-2 text-sm text-gray-400">{{ movie.duration }} minutes</p>
+                <p class="mb-4 text-sm text-yellow-400">⭐ {{ movie.rating }}/10</p>
+                <button
+                  type="button"
+                  (click)="viewDetails(movie.id)"
+                  class="w-full rounded-lg bg-red-600 py-2 hover:bg-red-700"
+                >
+                  View Details
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    } @else if (!isLoading && !errorMessage) {
+      <p class="rounded-xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
+        No movies match your filters.
+      </p>
+    }
+
+    <!-- No Movies -->
+    @if (!isLoading && !errorMessage && movies.length === 0) {
+      <p class="text-gray-400">No movies available.</p>
+    }
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-gray-800 bg-black text-gray-400">
+  <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 md:px-8 lg:grid-cols-4">
+    <div>
+      <a href="/" (click)="goHome($event)" class="text-2xl font-bold text-red-500">
+        Movie<span class="text-white">Zone</span>
+      </a>
+      <p class="mt-4 max-w-xs text-sm leading-6">
+        Discover movies, explore showtimes, and manage cinema bookings in one place.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="mb-4 font-semibold text-white">Explore</h2>
+      <nav class="flex flex-col gap-3 text-sm" aria-label="Footer explore">
+        <a href="/" (click)="goHome($event)" class="hover:text-red-400">Home</a>
+        <a href="#movies" (click)="scrollToMovies($event)" class="hover:text-red-400">Movies</a>
+        @if (!isLoggedIn || role === 'Customer') {
+          <a routerLink="/booking" class="hover:text-red-400">Book Tickets</a>
+        }
+      </nav>
+    </div>
+
+    <div>
+      <h2 class="mb-4 font-semibold text-white">Account</h2>
+      <nav class="flex flex-col gap-3 text-sm" aria-label="Footer account">
+        @if (isLoggedIn) {
+          <a routerLink="/profile" class="hover:text-red-400">Profile</a>
+          @if (role === 'Customer') {
+            <a routerLink="/my-bookings" class="hover:text-red-400">My Bookings</a>
+            <a routerLink="/my-payments" class="hover:text-red-400">My Payments</a>
+          }
+          @if (role === 'Admin' || role === 'Staff') {
+            <a routerLink="/admin-dashboard" class="hover:text-red-400">
+              {{ role === 'Staff' ? 'Staff Workspace' : 'Admin Dashboard' }}
+            </a>
+          }
+        } @else {
+          <a routerLink="/login" class="hover:text-red-400">Login</a>
+          <a routerLink="/register" class="hover:text-red-400">Register</a>
+        }
+      </nav>
+    </div>
+
+    <div>
+      <h2 class="mb-4 font-semibold text-white">MovieZone</h2>
+      <p class="text-sm leading-6">
+        A simple and convenient platform for discovering movies and booking cinema seats.
+      </p>
+      <p class="mt-4 text-sm">Support: support@moviezone.com</p>
+    </div>
+  </div>
+
+  <div class="border-t border-gray-800">
+    <div
+      class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-center text-sm md:flex-row md:items-center md:justify-between md:px-8 md:text-left"
+    >
+      <p>© 2026 MovieZone. All Rights Reserved.</p>
+      <p>Made for movie lovers.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,145 @@
+<div class="flex min-h-screen items-center justify-center bg-[#141414] px-4 text-white">
+  <div class="w-full max-w-md rounded-2xl border border-gray-800 bg-[#1f1f1f] p-8 shadow-2xl">
+    <!-- Logo -->
+    <div class="mb-8 text-center">
+      <h1 class="text-4xl font-bold text-red-600">MovieZone</h1>
+      <p class="mt-3 text-gray-400">Welcome back! Login to your account.</p>
+    </div>
+
+    <div class="mb-6 grid grid-cols-2 gap-2 rounded-lg bg-[#141414] p-1">
+      <span class="rounded-md bg-red-600 px-3 py-2 text-center text-sm font-semibold">Login</span>
+      <a
+        routerLink="/register"
+        [queryParams]="returnUrl ? { returnUrl: returnUrl } : null"
+        class="rounded-md px-3 py-2 text-center text-sm font-semibold text-gray-300 hover:bg-gray-800 hover:text-white"
+      >
+        Register
+      </a>
+    </div>
+
+    <!-- Login Form -->
+    <form (ngSubmit)="login()" class="space-y-5">
+      @if (successMessage) {
+        <p class="rounded-lg border border-green-600 bg-green-950 p-3 text-sm text-green-400">
+          {{ successMessage }}
+        </p>
+      }
+      <!-- Email -->
+      <div>
+        <label class="mb-2 block text-sm font-medium">Email Address</label>
+
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          autocomplete="email"
+          placeholder="Enter your email"
+          required
+          class="w-full rounded-lg border border-gray-700 bg-[#141414] px-4 py-3 outline-none focus:border-red-600"
+        />
+        @if (emailError) {
+          <p class="mt-2 text-sm text-red-400">{{ emailError }}</p>
+        }
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label class="mb-2 block text-sm font-medium">Password</label>
+
+        <div class="relative">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+            class="w-full rounded-lg border border-gray-700 bg-[#141414] px-4 py-3 pr-12 outline-none focus:border-red-600"
+          />
+          <button
+            type="button"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.title]="showPassword ? 'Hide password' : 'Show password'"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+          >
+            @if (showPassword) {
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                class="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.5a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.243 4.243-4.243-4.243"
+                />
+              </svg>
+            } @else {
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                class="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .638C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (passwordError) {
+          <p class="mt-2 text-sm text-red-400">{{ passwordError }}</p>
+        }
+      </div>
+
+      <!-- Error Message -->
+      @if (errorMessage) {
+        <p class="rounded-lg bg-red-950 p-3 text-sm text-red-400">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <!-- Login Button -->
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="w-full rounded-lg bg-red-600 py-3 font-semibold transition hover:bg-red-700 disabled:opacity-50"
+      >
+        {{ isLoading ? 'Logging in...' : 'Login' }}
+      </button>
+    </form>
+
+    <!-- Register Link -->
+    <div class="mt-6 text-center text-sm text-gray-400">
+      Don't have an account?
+      <a
+        routerLink="/register"
+        [queryParams]="returnUrl ? { returnUrl: returnUrl } : null"
+        class="font-semibold text-red-500 hover:text-red-400"
+      >
+        Register
+      </a>
+    </div>
+
+    <!-- Back Home -->
+    <div class="mt-5 text-center">
+      <a routerLink="/" class="text-sm text-gray-500 hover:text-white"> ← Back to Home </a>
+    </div>
+  </div>
+</div>

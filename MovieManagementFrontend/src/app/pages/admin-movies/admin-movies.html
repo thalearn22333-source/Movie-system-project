@@ -1,0 +1,324 @@
+<div class="min-h-screen bg-gray-950 text-white p-6 md:p-10">
+  <div class="max-w-7xl mx-auto">
+    <!-- Page Header -->
+    <header class="mb-8">
+      <nav class="mb-3 flex items-center gap-2 text-sm text-gray-500" aria-label="Breadcrumb">
+        <a routerLink="/admin-dashboard" class="hover:text-gray-300">Admin</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-gray-300">Movies</span>
+      </nav>
+
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-red-500">Movie Management</h1>
+          <p class="mt-2 text-gray-400">Manage all movies in MovieZone</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <a
+            routerLink="/admin-dashboard"
+            class="rounded-lg border border-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-white"
+          >
+            Back to Dashboard
+          </a>
+          <a
+            routerLink="/"
+            class="rounded-lg border border-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-white"
+          >
+            Back to Home
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Success Message -->
+    @if (successMessage) {
+      <div class="bg-green-900/40 border border-green-600 text-green-400 p-4 rounded-lg mb-6">
+        {{ successMessage }}
+      </div>
+    }
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+      <div class="bg-red-900/40 border border-red-600 text-red-400 p-4 rounded-lg mb-6">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Movie List -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <h2 class="text-xl font-bold">All Movies</h2>
+        <button
+          type="button"
+          (click)="openAddDrawer()"
+          class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold hover:bg-red-700"
+        >
+          + Add Movie
+        </button>
+      </div>
+
+      @if (loading) {
+        <p class="text-gray-400">Loading movies...</p>
+      } @else if (errorMessage && movies.length === 0) {
+        <p class="text-red-400">{{ errorMessage }}</p>
+      } @else if (movies.length === 0) {
+        <p class="text-gray-400">No movies found.</p>
+      } @else {
+        <div class="mb-5 grid gap-3 md:grid-cols-3">
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="resetPage()"
+            placeholder="Search title, director, or category"
+            class="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm outline-none focus:border-red-500"
+          />
+
+          <select
+            [(ngModel)]="categoryFilter"
+            (ngModelChange)="resetPage()"
+            class="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm outline-none focus:border-red-500"
+          >
+            <option value="">All categories</option>
+            @for (category of categories; track category.id) {
+              <option [value]="category.categoryName">{{ category.categoryName }}</option>
+            }
+          </select>
+
+          <select
+            [(ngModel)]="sortBy"
+            (ngModelChange)="resetPage()"
+            class="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm outline-none focus:border-red-500"
+          >
+            <option value="titleAsc">Title A-Z</option>
+            <option value="titleDesc">Title Z-A</option>
+            <option value="ratingDesc">Highest rating</option>
+            <option value="releaseDesc">Newest release</option>
+            <option value="releaseAsc">Oldest release</option>
+          </select>
+        </div>
+
+        @if (filteredMovies.length === 0) {
+          <p class="rounded-lg border border-gray-800 bg-gray-800 p-6 text-center text-gray-400">
+            No movies match your filters.
+          </p>
+        } @else {
+          <div class="overflow-x-auto rounded-lg border border-gray-800">
+            <table class="w-full min-w-[900px] text-left text-sm">
+              <thead class="bg-gray-800 text-xs uppercase text-gray-400">
+                <tr>
+                  <th class="px-4 py-3">Poster</th>
+                  <th class="px-4 py-3">Title</th>
+                  <th class="px-4 py-3">Category</th>
+                  <th class="px-4 py-3">Director</th>
+                  <th class="px-4 py-3">Rating</th>
+                  <th class="px-4 py-3">Duration</th>
+                  <th class="px-4 py-3">Release</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800">
+                @for (movie of paginatedMovies; track movie.id) {
+                  <tr class="bg-gray-900 hover:bg-gray-800/70">
+                    <td class="px-4 py-3">
+                      @if (movie.poster && !failedPosterIds.has(movie.id)) {
+                        <img
+                          [src]="movie.poster"
+                          [alt]="movie.title"
+                          (error)="markPosterFailed(movie.id)"
+                          class="h-16 w-12 rounded bg-gray-800 object-contain"
+                        />
+                      } @else {
+                        <div
+                          class="flex h-16 w-12 items-center justify-center rounded bg-gray-800 text-center text-[10px] text-gray-500"
+                        >
+                          No Poster
+                        </div>
+                      }
+                    </td>
+                    <td class="max-w-48 px-4 py-3">
+                      <p class="truncate font-semibold" [title]="movie.title">{{ movie.title }}</p>
+                    </td>
+                    <td class="px-4 py-3 text-gray-300">
+                      {{ movie.categoryName || 'Unknown' }}
+                    </td>
+                    <td class="max-w-40 px-4 py-3">
+                      <p class="truncate text-gray-300" [title]="movie.directorName || 'Unknown'">
+                        {{ movie.directorName || 'Unknown' }}
+                      </p>
+                    </td>
+                    <td class="px-4 py-3 text-yellow-400">★ {{ movie.rating }}</td>
+                    <td class="px-4 py-3 text-gray-300">{{ movie.duration }} min</td>
+                    <td class="px-4 py-3 text-gray-300">
+                      {{ movie.releaseDate ? (movie.releaseDate | date: 'mediumDate') : 'N/A' }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <div class="flex justify-end gap-2">
+                        @if (movie.trailerUrl) {
+                          <a
+                            [href]="movie.trailerUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="rounded bg-purple-600 px-2.5 py-1.5 text-xs font-semibold hover:bg-purple-700"
+                          >
+                            Trailer
+                          </a>
+                        }
+                        <button
+                          type="button"
+                          (click)="editMovie(movie)"
+                          [attr.aria-label]="'Edit ' + movie.title"
+                          class="rounded bg-blue-600 px-2.5 py-1.5 text-xs font-semibold hover:bg-blue-700"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          (click)="deleteMovie(movie.id)"
+                          [attr.aria-label]="'Delete ' + movie.title"
+                          class="rounded border border-red-700/70 px-2.5 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-950"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        @if (filteredMovies.length > pageSize) {
+          <div
+            class="mt-5 flex flex-col gap-3 border-t border-gray-800 pt-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p class="text-sm text-gray-400">
+              Showing {{ firstItemNumber }}–{{ lastItemNumber }} of
+              {{ filteredMovies.length }} movies
+            </p>
+
+            <nav class="flex items-center justify-center gap-2" aria-label="Movie list pagination">
+              <button
+                type="button"
+                (click)="goToPage(currentPage - 1)"
+                [disabled]="currentPage === 1"
+                class="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <span class="min-w-24 text-center text-sm text-gray-400">
+                Page {{ currentPage }} of {{ totalPages }}
+              </span>
+
+              <button
+                type="button"
+                (click)="goToPage(currentPage + 1)"
+                [disabled]="currentPage === totalPages"
+                class="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </nav>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (isDrawerOpen) {
+    <div class="fixed inset-0 z-40 bg-black/60" (click)="closeDrawer()" aria-hidden="true"></div>
+    <aside
+      class="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col border-l border-gray-800 bg-gray-900 shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="isEditMode ? 'Edit movie' : 'Add movie'"
+    >
+      <div class="flex items-center justify-between border-b border-gray-800 px-6 py-5">
+        <h2 class="text-xl font-bold">{{ isEditMode ? 'Edit Movie' : 'Add New Movie' }}</h2>
+        <button
+          type="button"
+          (click)="closeDrawer()"
+          [disabled]="isSubmitting"
+          class="rounded-lg px-2 py-1 text-2xl text-gray-400 hover:bg-gray-800 hover:text-white"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+        @if (errorMessage) {
+          <div class="rounded-lg border border-red-600 bg-red-950 p-3 text-sm text-red-400">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="grid gap-5 md:grid-cols-2">
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Movie Title *</label>
+            <input type="text" [(ngModel)]="movieForm.title" placeholder="Enter movie title" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Duration (minutes) *</label>
+            <input type="number" [(ngModel)]="movieForm.duration" placeholder="Enter duration" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Rating</label>
+            <input type="number" min="0" max="10" step="0.1" [(ngModel)]="movieForm.rating" placeholder="0 - 10" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Release Date</label>
+            <input type="date" [(ngModel)]="movieForm.releaseDate" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Category *</label>
+            <select [(ngModel)]="movieForm.categoryId" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500">
+              <option [ngValue]="0">Select Category</option>
+              @for (category of categories; track category.id) {
+                <option [ngValue]="category.id">{{ category.categoryName }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Director *</label>
+            <select [(ngModel)]="movieForm.directorId" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500">
+              <option [ngValue]="0">Select Director</option>
+              @for (director of directors; track director.id) {
+                <option [ngValue]="director.id">{{ director.fullName }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Poster URL</label>
+            <input type="text" [(ngModel)]="movieForm.poster" placeholder="Enter poster image URL" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-gray-300">Trailer URL</label>
+            <input type="text" [(ngModel)]="movieForm.trailerUrl" placeholder="Enter trailer URL" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="mb-2 block text-sm text-gray-300">Description</label>
+            <textarea [(ngModel)]="movieForm.description" rows="5" placeholder="Enter movie description" class="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 outline-none focus:border-red-500"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3 border-t border-gray-800 px-6 py-5">
+        @if (!isEditMode) {
+          <button type="button" (click)="addMovie()" [disabled]="isSubmitting" class="flex-1 rounded-lg bg-red-600 px-5 py-3 font-semibold hover:bg-red-700 disabled:bg-gray-600">
+            {{ isSubmitting ? 'Adding...' : 'Add Movie' }}
+          </button>
+        } @else {
+          <button type="button" (click)="updateMovie()" [disabled]="isSubmitting" class="flex-1 rounded-lg bg-green-600 px-5 py-3 font-semibold hover:bg-green-700 disabled:bg-gray-600">
+            {{ isSubmitting ? 'Updating...' : 'Update Movie' }}
+          </button>
+        }
+        <button type="button" (click)="closeDrawer()" [disabled]="isSubmitting" class="rounded-lg bg-gray-700 px-5 py-3 font-semibold hover:bg-gray-600">
+          Cancel
+        </button>
+      </div>
+    </aside>
+  }
+</div>
