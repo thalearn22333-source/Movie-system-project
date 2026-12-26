@@ -4,6 +4,7 @@ import { Review } from '../../models/review';
 import { ReviewService } from '../../services/review';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-admin-reviews',
   imports: [DatePipe, RouterLink, FormsModule],
@@ -23,13 +24,15 @@ export class AdminReviews implements OnInit {
   selectedReview: Review | null = null;
   isDetailsDialogOpen = false;
   isDeleting = false;
-
+  isAdmin = false;
   constructor(
     private reviewService: ReviewService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.getRole() === 'Admin';
     this.loadReviews();
   }
 
@@ -51,6 +54,9 @@ export class AdminReviews implements OnInit {
     });
   }
   deleteReview(id: number): void {
+    // Only Admin can delete reviews
+    if (!this.isAdmin) return;
+
     this.selectedReview = this.reviews.find((review) => review.id === id) || null;
     this.isDeleteDialogOpen = true;
   }
@@ -66,6 +72,8 @@ export class AdminReviews implements OnInit {
   }
 
   confirmDeleteReview(): void {
+    if (!this.isAdmin || !this.selectedReview) return;
+
     if (!this.selectedReview) {
       return;
     }
@@ -101,8 +109,7 @@ export class AdminReviews implements OnInit {
   get filteredReviews(): Review[] {
     const search = this.searchTerm.trim().toLowerCase();
     return this.reviews.filter((review) => {
-      const matchesRating =
-        !this.ratingFilter || review.rating.toString() === this.ratingFilter;
+      const matchesRating = !this.ratingFilter || review.rating.toString() === this.ratingFilter;
       const matchesSearch =
         !search ||
         review.id.toString().includes(search) ||
@@ -124,9 +131,7 @@ export class AdminReviews implements OnInit {
   }
 
   get firstItemNumber(): number {
-    return this.filteredReviews.length === 0
-      ? 0
-      : (this.currentPage - 1) * this.pageSize + 1;
+    return this.filteredReviews.length === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
   }
 
   get lastItemNumber(): number {

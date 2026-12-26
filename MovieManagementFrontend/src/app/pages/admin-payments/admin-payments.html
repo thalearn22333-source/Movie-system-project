@@ -2,7 +2,9 @@
   <div class="mx-auto max-w-7xl">
     <header class="mb-8">
       <nav class="mb-3 flex items-center gap-2 text-sm text-gray-500" aria-label="Breadcrumb">
-        <a routerLink="/admin-dashboard" class="hover:text-gray-300">Admin</a>
+        <a routerLink="/admin-dashboard" class="hover:text-gray-300">
+          {{ isAdmin ? 'Admin' : 'Staff' }}
+        </a>
         <span aria-hidden="true">/</span>
         <span class="text-gray-300">Payments</span>
       </nav>
@@ -115,7 +117,7 @@
                       </span>
                     </td>
                     <td class="px-4 py-3 text-right">
-                      @if (payment.paymentStatus === 'Pending') {
+                      @if (isAdmin && payment.paymentStatus === 'Pending') {
                         <button
                           type="button"
                           (click)="confirmPayment(payment.id)"

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminReportsService } from '../../services/admin-reports';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-admin-reports',
   standalone: true,
@@ -12,8 +13,10 @@ import { Subscription } from 'rxjs';
   styleUrl: './admin-reports.css',
 })
 export class AdminReportsComponent implements OnInit, OnDestroy {
+  isAdmin = false;
   constructor(
     private reportService: AdminReportsService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -46,6 +49,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
   private requestVersion = 0;
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.getRole() === 'Admin';
     this.loadAllReports();
   }
 
@@ -120,22 +124,20 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
     );
 
     this.activeRequests.add(
-      this.reportService
-        .getMoviePopularityReport(this.selectedYear, this.selectedMonth)
-        .subscribe({
-          next: (data) => {
-            if (!isCurrent()) return;
-            this.movieReports = data;
-            this.movieLoading = false;
-            updateLoading();
-          },
-          error: () => {
-            if (!isCurrent()) return;
-            this.movieError = 'Unable to load Movie Report.';
-            this.movieLoading = false;
-            updateLoading();
-          },
-        }),
+      this.reportService.getMoviePopularityReport(this.selectedYear, this.selectedMonth).subscribe({
+        next: (data) => {
+          if (!isCurrent()) return;
+          this.movieReports = data;
+          this.movieLoading = false;
+          updateLoading();
+        },
+        error: () => {
+          if (!isCurrent()) return;
+          this.movieError = 'Unable to load Movie Report.';
+          this.movieLoading = false;
+          updateLoading();
+        },
+      }),
     );
 
     this.activeRequests.add(

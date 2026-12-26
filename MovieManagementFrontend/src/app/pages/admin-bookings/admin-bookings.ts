@@ -4,6 +4,7 @@ import { BookingService } from '../../services/booking';
 import { DatePipe, CurrencyPipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-admin-bookings',
@@ -23,13 +24,16 @@ export class AdminBookings implements OnInit {
   isCancelDialogOpen = false;
   selectedBookingId: number | null = null;
   isCancelling = false;
+  isAdmin = false;
 
   constructor(
     private bookingService: BookingService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.getRole() === 'Admin';
     this.loadBookings();
   }
 
@@ -114,9 +118,7 @@ export class AdminBookings implements OnInit {
   }
 
   get firstItemNumber(): number {
-    return this.filteredBookings.length === 0
-      ? 0
-      : (this.currentPage - 1) * this.pageSize + 1;
+    return this.filteredBookings.length === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
   }
 
   get lastItemNumber(): number {

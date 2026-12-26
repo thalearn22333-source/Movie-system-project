@@ -25,7 +25,9 @@
           MZ
         </div>
         @if (!sidebarCollapsed) {
-          <span class="truncate font-bold">MovieZone {{ role === 'Staff' ? 'Staff' : 'Admin' }}</span>
+          <span class="truncate font-bold"
+            >MovieZone {{ role === 'Staff' ? 'Staff' : 'Admin' }}</span
+          >
         }
       </a>
       <button
@@ -61,30 +63,30 @@
           </p>
         }
         <div class="space-y-1">
-        @for (
-          item of [
-            { label: 'Movies', route: '/admin-movies', icon: 'M' },
-            { label: 'Categories', route: '/admin-categories', icon: 'C' },
-            { label: 'Directors', route: '/admin-directors', icon: 'D' },
-            { label: 'Actors', route: '/admin-actors', icon: 'A' },
-          ];
-          track item.route
-        ) {
-          <a
-            [routerLink]="item.route"
-            routerLinkActive="bg-gray-800 text-white"
-            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 hover:bg-gray-800 hover:text-white"
-            [title]="sidebarCollapsed ? item.label : null"
-          >
-            <span
-              class="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-gray-800 text-xs"
-              >{{ item.icon }}</span
+          @for (
+            item of [
+              { label: 'Movies', route: '/admin-movies', icon: 'M' },
+              { label: 'Categories', route: '/admin-categories', icon: 'C' },
+              { label: 'Directors', route: '/admin-directors', icon: 'D' },
+              { label: 'Actors', route: '/admin-actors', icon: 'A' },
+            ];
+            track item.route
+          ) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="bg-gray-800 text-white"
+              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 hover:bg-gray-800 hover:text-white"
+              [title]="sidebarCollapsed ? item.label : null"
             >
-            @if (!sidebarCollapsed) {
-              <span>{{ item.label }}</span>
-            }
-          </a>
-        }
+              <span
+                class="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-gray-800 text-xs"
+                >{{ item.icon }}</span
+              >
+              @if (!sidebarCollapsed) {
+                <span>{{ item.label }}</span>
+              }
+            </a>
+          }
         </div>
       }
 
@@ -127,30 +129,30 @@
           </p>
         }
         <div class="space-y-1">
-        @for (
-          item of [
-            { label: 'Cinemas', route: '/admin-cinemas', icon: 'C' },
-            { label: 'Rooms', route: '/admin-cinema-rooms', icon: 'R' },
-            { label: 'Seats', route: '/admin-seats', icon: 'S' },
-            { label: 'Showtimes', route: '/admin-showtimes', icon: 'T' },
-          ];
-          track item.route
-        ) {
-          <a
-            [routerLink]="item.route"
-            routerLinkActive="bg-gray-800 text-white"
-            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 hover:bg-gray-800 hover:text-white"
-            [title]="sidebarCollapsed ? item.label : null"
-          >
-            <span
-              class="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-gray-800 text-xs"
-              >{{ item.icon }}</span
+          @for (
+            item of [
+              { label: 'Cinemas', route: '/admin-cinemas', icon: 'C' },
+              { label: 'Rooms', route: '/admin-cinema-rooms', icon: 'R' },
+              { label: 'Seats', route: '/admin-seats', icon: 'S' },
+              { label: 'Showtimes', route: '/admin-showtimes', icon: 'T' },
+            ];
+            track item.route
+          ) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="bg-gray-800 text-white"
+              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 hover:bg-gray-800 hover:text-white"
+              [title]="sidebarCollapsed ? item.label : null"
             >
-            @if (!sidebarCollapsed) {
-              <span>{{ item.label }}</span>
-            }
-          </a>
-        }
+              <span
+                class="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-gray-800 text-xs"
+                >{{ item.icon }}</span
+              >
+              @if (!sidebarCollapsed) {
+                <span>{{ item.label }}</span>
+              }
+            </a>
+          }
         </div>
       }
     </nav>
@@ -195,7 +197,7 @@
         <span aria-hidden="true">☰</span>
       </button>
       <div>
-        <p class="text-xs text-gray-500">Admin / Dashboard</p>
+        <p class="text-xs text-gray-500">{{ role === 'Staff' ? 'Staff' : 'Admin' }} / Dashboard</p>
         <h1 class="font-semibold">Dashboard</h1>
       </div>
     </header>
@@ -212,10 +214,26 @@
             <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               @for (
                 item of [
-                  { label: 'Bookings', route: '/admin-bookings', description: 'Review and manage customer bookings.' },
-                  { label: 'Payments', route: '/admin-payments', description: 'View and manage payment records.' },
-                  { label: 'Reviews', route: '/admin-reviews', description: 'Moderate customer reviews.' },
-                  { label: 'Reports', route: '/admin-reports', description: 'View operational reports.' }
+                  {
+                    label: 'Bookings',
+                    route: '/admin-bookings',
+                    description: 'Review and manage customer bookings.',
+                  },
+                  {
+                    label: 'Payments',
+                    route: '/admin-payments',
+                    description: 'View and manage payment records.',
+                  },
+                  {
+                    label: 'Reviews',
+                    route: '/admin-reviews',
+                    description: 'Moderate customer reviews.',
+                  },
+                  {
+                    label: 'Reports',
+                    route: '/admin-reports',
+                    description: 'View operational reports.',
+                  },
                 ];
                 track item.route
               ) {
@@ -225,78 +243,80 @@
                 >
                   <h3 class="font-semibold">{{ item.label }}</h3>
                   <p class="mt-2 text-sm leading-6 text-gray-400">{{ item.description }}</p>
-                  <span class="mt-4 inline-block text-sm font-semibold text-red-400">Open module →</span>
+                  <span class="mt-4 inline-block text-sm font-semibold text-red-400"
+                    >Open module →</span
+                  >
                 </a>
               }
             </div>
           </section>
         } @else {
-        <section class="mb-8">
-          <h2 class="text-2xl font-bold text-red-500">Overview</h2>
-          <p class="mt-1 text-sm text-gray-400">Current MovieZone performance summary.</p>
-          <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
-              <p class="text-sm text-gray-400">Total Movies</p>
-              <p class="mt-2 text-3xl font-bold">{{ statistics.totalMovies }}</p>
-            </article>
-            <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
-              <p class="text-sm text-gray-400">Total Bookings</p>
-              <p class="mt-2 text-3xl font-bold">{{ statistics.totalBookings }}</p>
-            </article>
-            <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
-              <p class="text-sm text-gray-400">Total Customers</p>
-              <p class="mt-2 text-3xl font-bold">{{ statistics.totalCustomers }}</p>
-            </article>
-            <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
-              <p class="text-sm text-gray-400">Total Revenue</p>
-              <p class="mt-2 text-3xl font-bold text-green-500">
-                ${{ statistics.totalRevenue | number: '1.2-2' }}
-              </p>
-            </article>
-          </div>
-        </section>
+          <section class="mb-8">
+            <h2 class="text-2xl font-bold text-red-500">Overview</h2>
+            <p class="mt-1 text-sm text-gray-400">Current MovieZone performance summary.</p>
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
+                <p class="text-sm text-gray-400">Total Movies</p>
+                <p class="mt-2 text-3xl font-bold">{{ statistics.totalMovies }}</p>
+              </article>
+              <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
+                <p class="text-sm text-gray-400">Total Bookings</p>
+                <p class="mt-2 text-3xl font-bold">{{ statistics.totalBookings }}</p>
+              </article>
+              <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
+                <p class="text-sm text-gray-400">Total Customers</p>
+                <p class="mt-2 text-3xl font-bold">{{ statistics.totalCustomers }}</p>
+              </article>
+              <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
+                <p class="text-sm text-gray-400">Total Revenue</p>
+                <p class="mt-2 text-3xl font-bold text-green-500">
+                  ${{ statistics.totalRevenue | number: '1.2-2' }}
+                </p>
+              </article>
+            </div>
+          </section>
 
-        <section class="mb-8">
-          <h2 class="mb-4 text-lg font-semibold">Analytics</h2>
-          <div class="grid gap-6 lg:grid-cols-3">
-            <article class="rounded-xl border border-gray-800 bg-gray-900 p-5 lg:col-span-2">
-              <h3 class="text-lg font-bold">Monthly Revenue Overview</h3>
-              <p class="mt-1 text-sm text-gray-400">
-                Revenue generated from paid payments each month.
-              </p>
-              <div class="mt-5 h-72 w-full">
-                <canvas
-                  baseChart
-                  [type]="'line'"
-                  [data]="revenueChartData"
-                  [options]="revenueChartOptions"
-                ></canvas>
-              </div>
-            </article>
-            <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
-              <h3 class="text-lg font-bold">Booking Status</h3>
-              <div class="mt-5 h-72 w-full">
-                <canvas
-                  baseChart
-                  [type]="'pie'"
-                  [data]="bookingChartData"
-                  [options]="bookingChartOptions"
-                ></canvas>
-              </div>
-            </article>
-            <article class="rounded-xl border border-gray-800 bg-gray-900 p-5 lg:col-span-3">
-              <h3 class="text-lg font-bold">Popular Movies (Top 10)</h3>
-              <div class="mt-5 h-72 w-full">
-                <canvas
-                  baseChart
-                  [type]="'bar'"
-                  [data]="popularMoviesChartData"
-                  [options]="popularMoviesChartOptions"
-                ></canvas>
-              </div>
-            </article>
-          </div>
-        </section>
+          <section class="mb-8">
+            <h2 class="mb-4 text-lg font-semibold">Analytics</h2>
+            <div class="grid gap-6 lg:grid-cols-3">
+              <article class="rounded-xl border border-gray-800 bg-gray-900 p-5 lg:col-span-2">
+                <h3 class="text-lg font-bold">Monthly Revenue Overview</h3>
+                <p class="mt-1 text-sm text-gray-400">
+                  Revenue generated from paid payments each month.
+                </p>
+                <div class="mt-5 h-72 w-full">
+                  <canvas
+                    baseChart
+                    [type]="'line'"
+                    [data]="revenueChartData"
+                    [options]="revenueChartOptions"
+                  ></canvas>
+                </div>
+              </article>
+              <article class="rounded-xl border border-gray-800 bg-gray-900 p-5">
+                <h3 class="text-lg font-bold">Booking Status</h3>
+                <div class="mt-5 h-72 w-full">
+                  <canvas
+                    baseChart
+                    [type]="'pie'"
+                    [data]="bookingChartData"
+                    [options]="bookingChartOptions"
+                  ></canvas>
+                </div>
+              </article>
+              <article class="rounded-xl border border-gray-800 bg-gray-900 p-5 lg:col-span-3">
+                <h3 class="text-lg font-bold">Popular Movies (Top 10)</h3>
+                <div class="mt-5 h-72 w-full">
+                  <canvas
+                    baseChart
+                    [type]="'bar'"
+                    [data]="popularMoviesChartData"
+                    [options]="popularMoviesChartOptions"
+                  ></canvas>
+                </div>
+              </article>
+            </div>
+          </section>
         }
       </div>
     </main>

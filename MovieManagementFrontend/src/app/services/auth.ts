@@ -25,6 +25,9 @@ export class AuthService {
   getProfile(): Observable<UserProfile> {
     return this.http.get<UserProfile>(`${this.apiUrl}/profile`);
   }
+  getRole(): string | null {
+    return localStorage.getItem('role');
+  }
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('userId');

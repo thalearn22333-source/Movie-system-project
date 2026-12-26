@@ -4,6 +4,7 @@ import { Payment } from '../../models/payment';
 import { PaymentService } from '../../services/payment';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-admin-payments',
   imports: [NgClass, CurrencyPipe, DatePipe, RouterLink, FormsModule],
@@ -22,13 +23,16 @@ export class AdminPayments implements OnInit {
   isConfirmDialogOpen = false;
   selectedPaymentId: number | null = null;
   isConfirming = false;
+  isAdmin = false;
 
   constructor(
     private paymentService: PaymentService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.getRole() === 'Admin';
     this.loadPayments();
   }
 
@@ -50,6 +54,8 @@ export class AdminPayments implements OnInit {
   }
 
   confirmPayment(id: number): void {
+    if (!this.isAdmin) return;
+
     this.selectedPaymentId = id;
     this.isConfirmDialogOpen = true;
   }
@@ -93,8 +99,7 @@ export class AdminPayments implements OnInit {
   get filteredPayments(): Payment[] {
     const search = this.searchTerm.trim().toLowerCase();
     return this.payments.filter((payment) => {
-      const matchesStatus =
-        !this.statusFilter || payment.paymentStatus === this.statusFilter;
+      const matchesStatus = !this.statusFilter || payment.paymentStatus === this.statusFilter;
       const matchesSearch =
         !search ||
         payment.id.toString().includes(search) ||
@@ -116,9 +121,7 @@ export class AdminPayments implements OnInit {
   }
 
   get firstItemNumber(): number {
-    return this.filteredPayments.length === 0
-      ? 0
-      : (this.currentPage - 1) * this.pageSize + 1;
+    return this.filteredPayments.length === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
   }
 
   get lastItemNumber(): number {
