@@ -1,67 +1,32 @@
 # MovieZone - Full-Stack Movie Management System
 
-MovieZone is a full-stack cinema management application for discovering movies, browsing showtimes, booking seats, managing payments, writing reviews, and operating a staff/admin back office.
+MovieZone – Project Summary
+MovieZone is a full-stack movie management system that allows customers to browse movies, watch trailers, view showtimes, book seats, make payments, and write reviews.
 
-The repository contains:
+It also provides an Admin and Staff dashboard to manage movies, bookings, payments, customers, and reports.
 
-- `MovieManagementFrontend/` - Angular 22 single-page application
-- `MovieManagementAPI/` - ASP.NET Core 10 Web API
-
-## Key Features
-
-### Customer experience
-
-- Browse, search, filter, and view movie details
-- Featured-movie slideshow and scroll animations
-- Watch trailers in a modal
-- View showtimes and select seats
-- Review bookings before confirmation
-- Create bookings and manage My Bookings
-- Create payments and view My Payments
-- Create, edit, and delete reviews
-- View and update profile information
-- Register, login, logout, and return to protected pages after authentication
-
-### Staff/Admin experience
-
-- Dashboard statistics and charts
-- Manage bookings and payments
-- Admin or Staff report access depending on API permissions
-- Admin CRUD for movies, categories, directors, actors, cinemas, rooms, seats, and showtimes
-- Revenue, booking, movie popularity, payment, and customer reports
-
-## Roles
-
-| Role     | Typical permissions                                                 |
-| -------- | ------------------------------------------------------------------- |
-| Customer | Browse public content, manage own profile/bookings/payments/reviews |
-| Staff    | View operational dashboard/report/payment/booking screens           |
-| Admin    | Staff capabilities plus administrative CRUD features                |
-
-Frontend route guards improve navigation and UX, but the ASP.NET JWT `[Authorize]` rules are the security boundary.
-
-## Technology Stack
-
-### Frontend
-
-- Angular 22 (standalone components)
-- TypeScript
-- Tailwind CSS
-- RxJS
-- Chart.js / ng2-charts
-- AOS
-- dotLottie Web
-- jsPDF
-
-### Backend
-
-- ASP.NET Core 10 Web API
-- Entity Framework Core 10
-- SQL Server
-- ASP.NET Core JWT authentication
-- Password hashing via ASP.NET Core Identity
-- OpenAPI
-
+Technology Stack:
+- Frontend: Angular 22, TypeScript, Tailwind CSS.
+- Backend: ASP.NET Core 10 Web API, Entity Framework Core 10.
+- Database: SQL Server.
+- Authentication: JWT and role-based authorization.
+Main Features:
+- User registration and login.
+- Movie browsing and searching.
+- Movie details and trailers.
+- Showtime and seat selection.
+- Booking and payment management.
+- Customer reviews and profiles.
+- Admin and Staff dashboards.
+- Movie, cinema, and showtime management.
+- Reports and revenue statistics.
+User Roles:
+- Customer: Browse movies, book seats, make payments, and write reviews.
+- Staff: Manage daily operations, bookings, payments, and reports.
+- Admin: Manage the entire system, including movies, users, and other information.
+Project Structure:
+- MovieManagementFrontend – Handles the user interface.
+- MovieManagementAPI – Handles business logic, authentication, and database operations.
 ## Repository Structure
 
 ```text
